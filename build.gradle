@@ -1,0 +1,110 @@
+plugins {
+    id 'java'
+    // NeoForge's official build plugin. Use the latest 2.0.x; bump if Gradle reports a newer one.
+    id 'net.neoforged.moddev' version '2.0.+'
+}
+
+group = 'dev.makeitcompatible'
+version = project.mod_version
+base.archivesName = 'swiftgen'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Swiftgen -- chunk generation performance (both sides): climate/biome point-sample caching, WorldGenRegion
+// block-access fast path, batched heightmap priming during noise fill, generation timing stats
+// (/swiftgen stats), and a ReTerraForged accelerator (multi-slot cell cache for RTF's expensive point
+// lookups). The rtfstubs source set holds compile-time-only skeletons of the ReTerraForged classes the
+// accelerator touches (never shipped).
+sourceSets {
+    swiftgen {
+        java.srcDirs = ['src/swiftgen/java']
+        resources.srcDirs = ['src/swiftgen/resources']
+    }
+    // Compile-time-only skeletons of the ReTerraForged classes swiftgen's accelerator calls into
+    // (plain Java, no Minecraft deps). Never packaged; the real classes come from the installed mod.
+    rtfstubs {
+        java.srcDirs = ['src/rtfstubs/java']
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.ryanhcode.dev/releases'      ; name = 'Sable'        }
+    maven { url = 'https://maven.su5ed.dev/releases'          ; name = 'CreativeCore' }
+    maven { url = 'https://api.modrinth.com/maven'            ; name = 'Modrinth'     }
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url = 'https://maven.caffeinemc.net/releases'     ; name = 'CaffeineMC'   }
+    maven { url = 'https://maven.nonamecrackers2.dev/releases'; name = 'nonamecrackers2' }
+    maven { url = 'https://maven.bawnorton.com/releases'      ; name = 'Bawnorton'    } // MixinSquared
+    // Shared, provided-at-runtime mod jars live one level up (see ../libs/README.md).
+    flatDir { dirs 'libs', '../libs' }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    parchment {
+        minecraftVersion = project.parchment_minecraft
+        mappingsVersion = project.parchment_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run')
+        }
+    }
+
+    mods {
+        swiftgen {
+            sourceSet sourceSets.swiftgen
+        }
+    }
+
+    // rtfstubs is plain Java (no Minecraft deps) and is deliberately NOT given the modding classpath.
+    addModdingDependenciesTo sourceSets.swiftgen
+}
+
+// The default (empty) main source set builds nothing we ship; the real artifact has its own jar task.
+tasks.named('jar') { enabled = false }
+
+configurations {
+    swiftgenCompileOnly.extendsFrom compileOnly
+}
+
+dependencies {
+    // Bridged mods, provided at runtime by the modpack (compileOnly here so they are NOT bundled). The
+    // patches self-gate at runtime. Preferred source: local jars in ../libs.
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+
+    // Swiftgen's ReTerraForged accelerator compiles against hand-written skeletons of the RTF classes it
+    // calls (src/rtfstubs). compileOnly: the stubs are never packaged or on any runtime classpath - at
+    // runtime the mixin binds against the real classes of the installed ReTerraForged jar.
+    swiftgenCompileOnly sourceSets.rtfstubs.output
+}
+
+// Interpolate gradle.properties into neoforge.mods.toml (so ${mod_version} stays in one place).
+tasks.named('processSwiftgenResources', ProcessResources) {
+    final def props = [mod_version: project.mod_version]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+}
+
+// ------------------------------------------------------------------------------------------------
+// Swiftgen  -- a plain mod jar (both sides). The rtfstubs source set is compile-only scaffolding and is
+// deliberately NOT packaged here.
+// ------------------------------------------------------------------------------------------------
+tasks.register('swiftgenJar', Jar) {
+    from sourceSets.swiftgen.output
+    archiveBaseName = 'swiftgen'
+    manifest {
+        attributes([
+            'Specification-Title'   : 'swiftgen',
+            'Specification-Version' : project.version,
+            'Implementation-Title'  : 'Swiftgen',
+            'Implementation-Version': project.version
+        ])
+    }
+}
+tasks.named('assemble') { dependsOn 'swiftgenJar' }

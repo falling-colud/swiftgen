@@ -1,0 +1,13 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "dev.swiftgen.rtf.mixin",
+    "plugin": "dev.swiftgen.rtf.RtfMixinPlugin",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": [
+        "CellSamplerCacheMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}

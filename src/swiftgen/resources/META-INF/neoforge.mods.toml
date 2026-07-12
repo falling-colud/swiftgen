@@ -1,0 +1,54 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/leonraineri/make-it-compatible/issues"
+
+[[mods]]
+modId = "swiftgen"
+version = "${mod_version}"
+displayName = "Swiftgen"
+logoFile = "icon.png"
+logoBlur = false
+authors = "leon.raineri"
+description = '''Swiftgen speeds up chunk generation without changing a single generated block - every optimization is seed-parity-safe (worlds stay bit-identical to vanilla):
+
+- Climate point cache: biome point samples (structure placement checks, /locate, explorer maps, world-spawn search) are memoized per generation thread instead of re-evaluating the whole climate density-function stack per probe.
+- Region access fast path: feature placement's millions of block reads/writes skip the repeated chunk re-resolution inside WorldGenRegion.
+- Batched heightmap priming: the noise fill skips its two per-block worldgen-heightmap updates and primes both heightmaps in one pass afterwards.
+- ReTerraForged accelerator: RTF keeps only a single-slot memo for its expensive point lookups (full terrain stack per probe otherwise) - Swiftgen widens it to a multi-slot per-thread cell cache, computed by RTF's own code. Structure placement, /locate and spawn search get dramatically cheaper. Active only when ReTerraForged is installed.
+- /swiftgen stats: per-stage timings (noise/surface/decoration ms per chunk), cache hit rates, chunks/min and hook health - measure the speedup instead of taking it on faith.
+
+Works on both sides (integrated and dedicated servers). Configurable per-feature in swiftgen-common.toml or Mods -> Swiftgen -> Config.'''
+
+# Vanilla-target worldgen mixins (always apply).
+[[mixins]]
+config = "swiftgen.mixins.json"
+
+# ReTerraForged-target mixin (gated on ReTerraForged being present).
+[[mixins]]
+config = "swiftgen.reterraforged.mixins.json"
+
+# --- Dependencies ---------------------------------------------------------------------------------
+
+[[dependencies.swiftgen]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.swiftgen]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+# ReTerraForged is optional: when present, Swiftgen's accelerator widens RTF's point-lookup memo (large win
+# for structure placement, /locate and spawn search). Everything else works without it.
+[[dependencies.swiftgen]]
+modId = "reterraforged"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

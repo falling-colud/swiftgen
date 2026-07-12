@@ -1,0 +1,15 @@
+{
+    "swiftgen.config.section.climateCache": "Climate Point Cache",
+    "swiftgen.config.climateCache.enabled": "Enable Climate Point Cache",
+    "swiftgen.config.climateCache.sizePow2": "Climate Cache Size (power of two)",
+    "swiftgen.config.section.regionAccess": "Region Block Access",
+    "swiftgen.config.regionAccess.enabled": "Enable Region Chunk Cache",
+    "swiftgen.config.section.noiseFill": "Noise Fill",
+    "swiftgen.config.noiseFill.batchedHeightmaps": "Batched Heightmap Priming",
+    "swiftgen.config.section.reterraforged": "ReTerraForged Accelerator",
+    "swiftgen.config.reterraforged.pointCellCache": "RTF Point Cell Cache",
+    "swiftgen.config.reterraforged.cellCacheSizePow2": "RTF Cell Cache Size (power of two)",
+    "swiftgen.config.section.diagnostics": "Diagnostics",
+    "swiftgen.config.diagnostics.timings": "Collect Stage Timings",
+    "swiftgen.config.diagnostics.logGenRate": "Log Generation Rate"
+}

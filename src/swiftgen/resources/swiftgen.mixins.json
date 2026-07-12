@@ -1,0 +1,15 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "dev.swiftgen.gen.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": [
+        "MultiNoiseBiomeSourceCacheMixin",
+        "NoiseFillMixin",
+        "ChunkDecorationTimingMixin",
+        "WorldGenRegionCacheMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}
