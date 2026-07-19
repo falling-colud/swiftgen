@@ -36,8 +36,8 @@ repositories {
     maven { url = 'https://maven.caffeinemc.net/releases'     ; name = 'CaffeineMC'   }
     maven { url = 'https://maven.nonamecrackers2.dev/releases'; name = 'nonamecrackers2' }
     maven { url = 'https://maven.bawnorton.com/releases'      ; name = 'Bawnorton'    } // MixinSquared
-    // Shared, provided-at-runtime mod jars live one level up (see ../libs/README.md).
-    flatDir { dirs 'libs', '../libs' }
+    // Shared, provided-at-runtime mod jars live two levels up (see ../../libs/README.md).
+    flatDir { dirs 'libs', '../../libs' }
 }
 
 neoForge {
@@ -74,9 +74,9 @@ configurations {
 
 dependencies {
     // Bridged mods, provided at runtime by the modpack (compileOnly here so they are NOT bundled). The
-    // patches self-gate at runtime. Preferred source: local jars in ../libs.
+    // patches self-gate at runtime. Preferred source: local jars in ../../libs.
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-    compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+    compileOnly fileTree(dir: '../../libs', include: ['*.jar'])
 
     // Swiftgen's ReTerraForged accelerator compiles against hand-written skeletons of the RTF classes it
     // calls (src/rtfstubs). compileOnly: the stubs are never packaged or on any runtime classpath - at
